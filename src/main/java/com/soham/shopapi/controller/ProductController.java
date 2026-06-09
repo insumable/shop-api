@@ -8,12 +8,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.JsonProcessingException;
-
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.List;
-
+import com.fasterxml.jackson.core.JsonProcessingException;
 @RestController
 @CrossOrigin
 @RequestMapping("/api")
@@ -41,20 +39,7 @@ public class ProductController {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @PostMapping(value = "/product", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> addProduct(
-            @RequestPart("product") String productJson,
-            @RequestPart("imageFile") MultipartFile imageFile) {
-        try {
-            Product product = objectMapper.readValue(productJson, Product.class);
-            Product saved = service.addProduct(product, imageFile);
-            return new ResponseEntity<>(saved, HttpStatus.CREATED);
-        } catch (JsonProcessingException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        } catch (IOException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
+
 
     @GetMapping("/product/{productId}/image")
     public ResponseEntity<byte[]> getImageByProductId(@PathVariable int productId){
@@ -72,7 +57,7 @@ public class ProductController {
     public ResponseEntity<String> updateProduct(
             @PathVariable int id,
             @RequestPart("product") String productJson,
-            @RequestPart("imageFile") MultipartFile imageFile) {
+            @RequestPart(value = "imageFile", required = false) MultipartFile imageFile) {
         try {
             Product product = objectMapper.readValue(productJson, Product.class);
             Product updated = service.updateProduct(id, product, imageFile);
@@ -105,6 +90,21 @@ public class ProductController {
         List<Product> products = service.searchProducts(keyword);
         System.out.println("searching with " + keyword);
         return new ResponseEntity<>(products, HttpStatus.OK);
+    }
+
+    @PostMapping(value = "/product", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> addProduct(
+            @RequestPart("product") String productJson,
+            @RequestPart("imageFile") MultipartFile imageFile) {
+        try {
+            Product product = objectMapper.readValue(productJson, Product.class);
+            Product saved = service.addProduct(product, imageFile);
+            return new ResponseEntity<>(saved, HttpStatus.CREATED);
+        } catch (JsonProcessingException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        } catch (IOException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 
